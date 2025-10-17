@@ -1,0 +1,37 @@
+version: 0.2
+
+env:
+  variables:
+    IMAGE_TAG: latest
+
+phases:
+  pre_build:
+    commands:
+      - |
+        set -euo pipefail
+        echo "Login to ECR..."
+        echo "Region: ${AWS_DEFAULT_REGION}"
+        aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$(echo "$ECR_REPO_URI" | cut -d/ -f1)"
+        COMMIT_ID="$(echo "$CODEBUILD_RESOLVED_SOURCE_VERSION" | cut -b -8)"
+        echo "Commit: ${COMMIT_ID}"
+
+  build:
+    commands:
+      - |
+        echo "Building image..."
+        docker build -t "$ECR_REPO_URI:$COMMIT_ID" .
+        docker tag "$ECR_REPO_URI:$COMMIT_ID" "$ECR_REPO_URI:$IMAGE_TAG"
+
+  post_build:
+    commands:
+      - |
+        echo "Pushing images..."
+        docker push "$ECR_REPO_URI:$COMMIT_ID"
+        docker push "$ECR_REPO_URI:$IMAGE_TAG"
+      - |
+        echo "Writing imagedefinitions.json for ECS Deploy..."
+        printf '[{"name":"backend-container","imageUri":"%s"}]' "$ECR_REPO_URI:$IMAGE_TAG" > imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json

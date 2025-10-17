@@ -1,0 +1,11 @@
+{
+  "availability-zones:account=984412682084:region=ap-northeast-1": [
+    "ap-northeast-1a",
+    "ap-northeast-1c",
+    "ap-northeast-1d"
+  ],
+  "hosted-zone:account=984412682084:domainName=emyeucothanh.xyz:region=ap-northeast-1": {
+    "Id": "/hostedzone/Z10379462V59LMGIONR7A",
+    "Name": "emyeucothanh.xyz."
+  }
+}
